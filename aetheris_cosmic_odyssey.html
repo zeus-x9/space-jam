@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHERIS // Cosmic Odyssey</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron for bold sci-fi headings, Inter for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        space: '#03050a',
+                        cyan: {
+                            neon: '#00f0ff',
+                        },
+                        magenta: {
+                            neon: '#ff00e5',
+                        },
+                        violet: {
+                            neon: '#7000ff',
+                        },
+                        gold: {
+                            solar: '#ffae00',
+                        }
+                    },
+                    animation: {
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'float-reverse': 'floatReverse 10s ease-in-out infinite',
+                        'spin-slow': 'spin 24s linear infinite',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-20px) rotate(5deg)' },
+                        },
+                        floatReverse: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(20px) rotate(-5deg)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.6, transform: 'scale(1)' },
+                            '50%': { opacity: 1, transform: 'scale(1.05)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom cosmic styling & glassmorphism */
+        body {
+            background-color: #03050a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Starfield Canvas fixed behind all content */
+        #starfield-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Nebula Ambient Orbs */
+        .nebula-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Glassmorphic Card */
+        .glass-card {
+            background: rgba(10, 14, 28, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 240, 255, 0.5);
+            box-shadow: 0 15px 40px -10px rgba(0, 240, 255, 0.25), 0 0 20px rgba(112, 0, 255, 0.2);
+        }
+
+        .glass-card-magenta:hover {
+            border-color: rgba(255, 0, 229, 0.5);
+            box-shadow: 0 15px 40px -10px rgba(255, 0, 229, 0.25), 0 0 20px rgba(112, 0, 255, 0.2);
+        }
+
+        .glass-card-gold:hover {
+            border-color: rgba(255, 174, 0, 0.5);
+            box-shadow: 0 15px 40px -10px rgba(255, 174, 0, 0.25), 0 0 20px rgba(255, 0, 229, 0.15);
+        }
+
+        .glass-card-violet:hover {
+            border-color: rgba(112, 0, 255, 0.6);
+            box-shadow: 0 15px 40px -10px rgba(112, 0, 255, 0.35), 0 0 20px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Text Glows */
+        .text-glow-cyan {
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.55);
+        }
+
+        /* Launch Button Glow */
+        .btn-launch {
+            background: linear-gradient(135deg, #00f0ff 0%, #7000ff 50%, #ff00e5 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.45), 0 0 50px rgba(112, 0, 255, 0.25);
+        }
+
+        .btn-launch:hover {
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.8), 0 0 70px rgba(255, 0, 229, 0.45);
+            transform: scale(1.04);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #03050a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 240, 255, 0.6);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-neon selection:text-space">
+
+    <!-- Interactive Starfield Canvas -->
+    <canvas id="starfield-canvas"></canvas>
+
+    <!-- Glowing Nebula Gradient Orbs -->
+    <div id="nebula-1" class="nebula-blob w-[500px] h-[500px] bg-cyan-neon -top-32 -left-24"></div>
+    <div id="nebula-2" class="nebula-blob w-[600px] h-[600px] bg-violet-neon top-1/3 -right-40"></div>
+    <div id="nebula-3" class="nebula-blob w-[450px] h-[450px] bg-magenta-neon bottom-10 left-1/4"></div>
+    <div id="nebula-4" class="nebula-blob w-[350px] h-[350px] bg-gold-solar bottom-1/3 right-1/4 opacity-15"></div>
+
+    <!-- Main Content Wrapper -->
+    <div class="relative z-10 flex flex-col min-h-screen">
+
+        <!-- Sticky Glass Navigation Bar -->
+        <header class="sticky top-0 z-50 backdrop-blur-md bg-[#03050a]/70 border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <!-- Brand Logo -->
+                    <a href="#" class="flex items-center gap-3 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-neon via-violet-neon to-magenta-neon p-[2px] shadow-lg shadow-cyan-neon/20 group-hover:rotate-45 transition-transform duration-500">
+                            <div class="w-full h-full bg-space rounded-[10px] flex items-center justify-center">
+                                <i class="fa-solid fa-meteor text-cyan-neon text-lg"></i>
+                            </div>
+                        </div>
+                        <span class="font-display font-bold text-xl tracking-widest text-white">
+                            AETHER<span class="text-cyan-neon">IS</span>
+                        </span>
+                    </a>
+
+                    <!-- Desktop Links -->
+                    <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wider uppercase text-slate-300">
+                        <a href="#telemetry" class="hover:text-cyan-neon transition-colors">Telemetry</a>
+                        <a href="#missions" class="hover:text-cyan-neon transition-colors">Systems</a>
+                        <a href="#showcase" class="hover:text-cyan-neon transition-colors">Showcase</a>
+                        <button onclick="triggerWarpSequence()" class="px-5 py-2.5 rounded-full bg-white/5 hover:bg-cyan-neon/15 border border-cyan-neon/40 text-cyan-neon font-display text-xs tracking-widest transition-all hover:shadow-[0_0_20px_rgba(0,240,255,0.4)]">
+                            <i class="fa-solid fa-bolt mr-2"></i>WARP BOOST
+                        </button>
+                    </nav>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-cyan-neon focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Drawer -->
+            <div id="mobile-menu" class="hidden md:hidden bg-[#060913]/95 border-b border-white/10 px-6 py-4 space-y-4">
+                <a href="#telemetry" class="block text-sm uppercase tracking-wider text-slate-300 hover:text-cyan-neon">Telemetry</a>
+                <a href="#missions" class="block text-sm uppercase tracking-wider text-slate-300 hover:text-cyan-neon">Systems</a>
+                <a href="#showcase" class="block text-sm uppercase tracking-wider text-slate-300 hover:text-cyan-neon">Showcase</a>
+                <button onclick="triggerWarpSequence()" class="w-full py-3 rounded-xl bg-cyan-neon/15 border border-cyan-neon/40 text-cyan-neon font-display text-xs tracking-widest">
+                    <i class="fa-solid fa-bolt mr-2"></i>WARP BOOST
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-16 pb-24 lg:pt-24 lg:pb-32 overflow-hidden">
+            
+            <!-- Parallax Orbital Decorative Rings -->
+            <div class="hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] border border-cyan-neon/10 rounded-full pointer-events-none animate-spin-slow">
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-cyan-neon shadow-[0_0_15px_#00f0ff]"></div>
+            </div>
+            <div class="hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] border border-dashed border-magenta-neon/20 rounded-full pointer-events-none" style="animation: spin 32s linear infinite reverse;">
+                <div class="absolute bottom-4 right-16 w-2.5 h-2.5 rounded-full bg-gold-solar shadow-[0_0_12px_#ffae00]"></div>
+            </div>
+
+            <!-- Floating Geometric Element (Left) -->
+            <div class="hidden xl:flex absolute left-12 top-1/3 w-20 h-20 rounded-2xl glass-card items-center justify-center animate-float-slow border-cyan-neon/20">
+                <i class="fa-solid fa-satellite text-3xl text-cyan-neon/80"></i>
+            </div>
+            <!-- Floating Geometric Element (Right) -->
+            <div class="hidden xl:flex absolute right-12 bottom-1/3 w-24 h-24 rounded-full glass-card items-center justify-center animate-float-reverse border-magenta-neon/20">
+                <i class="fa-solid fa-atom text-4xl text-magenta-neon/80"></i>
+            </div>
+
+            <!-- Hero Copy Container -->
+            <div class="relative max-w-4xl mx-auto text-center z-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-cyan-neon/30 text-cyan-neon text-xs font-display tracking-[0.2em] uppercase mb-8 shadow-[0_0_20px_rgba(0,240,255,0.15)]">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-neon opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-neon"></span>
+                    </span>
+                    Starship Aetheris // Sector 09 Active
+                </div>
+
+                <h1 class="font-display font-black text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white leading-[1.1] mb-6">
+                    BEYOND THE <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-neon via-violet-neon to-magenta-neon text-glow-cyan">
+                        EVENT HORIZON
+                    </span>
+                </h1>
+
+                <p class="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
+                    Harness quantum propulsion, navigate uncharted nebulae, and experience real-time orbital telemetry from the fastest deep-space fleet ever engineered.
+                </p>
+
+                <!-- Hero CTAs -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+                    <button id="launch-btn" onclick="triggerWarpSequence()" class="btn-launch w-full sm:w-auto px-8 py-4 rounded-full font-display font-bold text-sm tracking-widest text-white uppercase transition-all duration-300 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-rocket text-base"></i>
+                        <span id="launch-btn-text">Launch Sequence</span>
+                    </button>
+
+                    <a href="#missions" class="w-full sm:w-auto px-8 py-4 rounded-full font-display font-semibold text-sm tracking-widest text-slate-200 uppercase bg-white/5 hover:bg-white/10 border border-white/15 hover:border-cyan-neon/40 transition-all flex items-center justify-center gap-3">
+                        <span>Explore the Cosmos</span>
+                        <i class="fa-solid fa-arrow-down text-cyan-neon"></i>
+                    </a>
+                </div>
+
+                <!-- Warp Speed Status Pill (Hidden until triggered) -->
+                <div id="warp-alert" class="mt-8 opacity-0 transition-opacity duration-300 font-display text-xs tracking-[0.25em] text-gold-solar uppercase">
+                    <i class="fa-solid fa-gauge-high mr-2"></i>HYPERDRIVE ENGAGED — VELOCITY 9.8c
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Mission Control Telemetry Strip -->
+        <section id="telemetry" class="px-4 sm:px-6 lg:px-8 -mt-8 mb-24 relative z-20">
+            <div class="max-w-7xl mx-auto">
+                <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-white/10">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_#34d399]"></span>
+                            <h2 class="font-display font-bold text-sm tracking-widest uppercase text-white">Mission Control // Live Telemetry</h2>
+                        </div>
+                        <span id="telemetry-clock" class="font-mono text-xs text-cyan-neon tracking-widest">UTC 00:00:00</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+                        <!-- Metric 1 -->
+                        <div class="space-y-1">
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Cruising Velocity</p>
+                            <div class="flex items-baseline gap-2">
+                                <span id="metric-speed" class="font-display font-bold text-2xl sm:text-3xl text-white">29,480</span>
+                                <span class="text-xs text-cyan-neon font-mono">km/s</span>
+                            </div>
+                            <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mt-2">
+                                <div id="bar-speed" class="h-full bg-gradient-to-r from-cyan-neon to-violet-neon w-3/4 transition-all duration-500"></div>
+                            </div>
+                        </div>
+
+                        <!-- Metric 2 -->
+                        <div class="space-y-1">
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Core Temperature</p>
+                            <div class="flex items-baseline gap-2">
+                                <span id="metric-temp" class="font-display font-bold text-2xl sm:text-3xl text-white">1,242</span>
+                                <span class="text-xs text-gold-solar font-mono">K</span>
+                            </div>
+                            <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mt-2">
+                                <div class="h-full bg-gradient-to-r from-gold-solar to-magenta-neon w-2/3"></div>
+                            </div>
+                        </div>
+
+                        <!-- Metric 3 -->
+                        <div class="space-y-1">
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Quantum Link</p>
+                            <div class="flex items-baseline gap-2">
+                                <span id="metric-latency" class="font-display font-bold text-2xl sm:text-3xl text-white">0.04</span>
+                                <span class="text-xs text-magenta-neon font-mono">ms</span>
+                            </div>
+                            <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mt-2">
+                                <div class="h-full bg-magenta-neon w-11/12"></div>
+                            </div>
+                        </div>
+
+                        <!-- Metric 4 -->
+                        <div class="space-y-1">
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Sectors Charted</p>
+                            <div class="flex items-baseline gap-2">
+                                <span id="metric-sectors" class="font-display font-bold text-2xl sm:text-3xl text-white">4,812</span>
+                                <span class="text-xs text-emerald-400 font-mono">SYNC</span>
+                            </div>
+                            <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mt-2">
+                                <div class="h-full bg-emerald-400 w-4/5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature / Mission Systems Grid -->
+        <section id="missions" class="px-4 sm:px-6 lg:px-8 py-16">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <span class="font-display text-xs tracking-[0.25em] text-magenta-neon uppercase">Fleet Architecture</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-3 mb-4">Next-Gen Mission Systems</h2>
+                    <p class="text-slate-400 font-light">Engineered to withstand pulsar storms, gravitational wells, and the infinite expanse of deep space.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Card 1: Hyperdrive Engine -->
+                    <div class="glass-card rounded-3xl p-7 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-cyan-neon/10 border border-cyan-neon/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-fire-flame-curved text-2xl text-cyan-neon"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-3">Hyperdrive Engine</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-6">
+                                Fold spacetime effortlessly with our dual-core antimatter thrusters, pushing fleet velocity beyond conventional light limits.
+                            </p>
+                        </div>
+                        <button onclick="triggerWarpSequence()" class="inline-flex items-center gap-2 text-xs font-display tracking-widest text-cyan-neon uppercase group-hover:translate-x-1 transition-transform">
+                            Test Ignition <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Card 2: Nebula Explorer -->
+                    <div class="glass-card glass-card-magenta rounded-3xl p-7 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-magenta-neon/10 border border-magenta-neon/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-compass text-2xl text-magenta-neon"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-3">Nebula Explorer</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-6">
+                                Volumetric lidar and plasma-shielded optics map dense ionized clouds and hidden exoplanet systems in real time.
+                            </p>
+                        </div>
+                        <a href="#showcase" class="inline-flex items-center gap-2 text-xs font-display tracking-widest text-magenta-neon uppercase group-hover:translate-x-1 transition-transform">
+                            View Scans <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    </div>
+
+                    <!-- Card 3: Orbital Telemetry -->
+                    <div class="glass-card glass-card-gold rounded-3xl p-7 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-gold-solar/10 border border-gold-solar/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-chart-line text-2xl text-gold-solar"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-3">Orbital Telemetry</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-6">
+                                Predictive AI continuously calculates trajectory drift, solar flare windows, and optimal gravity-assist slingshots.
+                            </p>
+                        </div>
+                        <a href="#telemetry" class="inline-flex items-center gap-2 text-xs font-display tracking-widest text-gold-solar uppercase group-hover:translate-x-1 transition-transform">
+                            Live Feed <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    </div>
+
+                    <!-- Card 4: Quantum Comms -->
+                    <div class="glass-card glass-card-violet rounded-3xl p-7 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-violet-neon/15 border border-violet-neon/40 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-tower-broadcast text-2xl text-violet-400"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-3">Quantum Comms</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-6">
+                                Zero-latency entangled relay nodes keep deep-space crews seamlessly connected across light-years of interstellar void.
+                            </p>
+                        </div>
+                        <a href="#showcase" class="inline-flex items-center gap-2 text-xs font-display tracking-widest text-violet-400 uppercase group-hover:translate-x-1 transition-transform">
+                            Signal Map <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Showcase Banner -->
+        <section id="showcase" class="px-4 sm:px-6 lg:px-8 py-20">
+            <div class="max-w-7xl mx-auto">
+                <div class="relative rounded-3xl overflow-hidden glass-card border border-cyan-neon/20 p-8 sm:p-14 flex flex-col lg:flex-row items-center justify-between gap-12">
+                    <!-- Decorative background glow inside banner -->
+                    <div class="absolute -right-24 -top-24 w-96 h-96 bg-cyan-neon/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="max-w-xl relative z-10">
+                        <span class="inline-block px-3 py-1 rounded-full bg-gold-solar/15 border border-gold-solar/30 text-gold-solar font-display text-[11px] tracking-widest uppercase mb-5">
+                            Interactive Demo
+                        </span>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">
+                            Ready to Jump to Light Speed?
+                        </h2>
+                        <p class="text-slate-300 font-light leading-relaxed mb-8">
+                            Engage the live HTML5 canvas starfield simulator. Hit the boost button to shift the nebula spectrum, accelerate the starfield vectors, and watch the telemetry surge.
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <button onclick="triggerWarpSequence()" class="px-7 py-3.5 rounded-full bg-cyan-neon text-space font-display font-bold text-xs tracking-widest uppercase hover:bg-white transition-colors shadow-[0_0_25px_rgba(0,240,255,0.5)]">
+                                <i class="fa-solid fa-forward-fast mr-2"></i>Engage Warp
+                            </button>
+                            <button onclick="cycleNebulaTheme()" class="px-7 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/20 text-white font-display font-semibold text-xs tracking-widest uppercase transition-colors">
+                                <i class="fa-solid fa-palette mr-2 text-magenta-neon"></i>Shift Nebula
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Minimalist Orbital Graphic -->
+                    <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center shrink-0">
+                        <div class="absolute inset-0 rounded-full border-2 border-cyan-neon/30 animate-spin-slow"></div>
+                        <div class="absolute inset-4 rounded-full border border-dashed border-magenta-neon/50" style="animation: spin 15s linear infinite reverse;"></div>
+                        <div class="absolute inset-10 rounded-full border border-gold-solar/40 animate-pulse-glow"></div>
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-violet-neon via-cyan-neon to-white shadow-[0_0_50px_rgba(0,240,255,0.7)] flex items-center justify-center">
+                            <i class="fa-solid fa-infinity text-3xl text-space"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-white/10 bg-[#020307]/80 backdrop-blur-md py-10 px-4 sm:px-6 lg:px-8 mt-auto">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <div class="flex items-center gap-2 font-display tracking-widest">
+                    <i class="fa-solid fa-meteor text-cyan-neon"></i>
+                    <span>AETHERIS © 2026 // DEEP SPACE INITIATIVE</span>
+                </div>
+                <div class="flex items-center gap-6">
+                    <a href="#telemetry" class="hover:text-cyan-neon transition-colors">Telemetry</a>
+                    <a href="#missions" class="hover:text-cyan-neon transition-colors">Systems</a>
+                    <a href="#showcase" class="hover:text-cyan-neon transition-colors">Showcase</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript: Starfield Canvas, Warp Animation, Live Telemetry -->
+    <script>
+        // --- 1. Interactive HTML5 Starfield & Warp Drive ---
+        const canvas = document.getElementById('starfield-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height, centerX, centerY;
+        let stars = [];
+        const STAR_COUNT = 260;
+        let baseSpeed = 0.6;
+        let targetSpeed = 0.6;
+        let currentSpeed = 0.6;
+        let isWarping = false;
+        let mouseX = 0;
+        let mouseY = 0;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            centerX = width / 2;
+            centerY = height / 2;
+        }
+
+        class Star {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = (Math.random() - 0.5) * width * 1.6;
+                this.y = (Math.random() - 0.5) * height * 1.6;
+                this.z = Math.random() * width;
+                this.pz = this.z;
+                // Assign cosmic color accents to a subset of stars
+                const palette = ['#ffffff', '#ffffff', '#c0f8ff', '#e8baff', '#ffe3a3'];
+                this.color = palette[Math.floor(Math.random() * palette.length)];
+            }
+
+            update() {
+                this.pz = this.z;
+                this.z -= currentSpeed * 12;
+
+                // Parallax subtle shift from mouse
+                this.x += (mouseX * 0.0005) * (width - this.z) * 0.05;
+                this.y += (mouseY * 0.0005) * (width - this.z) * 0.05;
+
+                if (this.z < 1) {
+                    this.reset();
+                    this.z = width;
+                    this.pz = this.z;
+                }
+            }
+
+            draw() {
+                const sx = (this.x / this.z) * (width * 0.5) + centerX;
+                const sy = (this.y / this.z) * (height * 0.5) + centerY;
+                const px = (this.x / this.pz) * (width * 0.5) + centerX;
+                const py = (this.y / this.pz) * (height * 0.5) + centerY;
+
+                const radius = Math.max(0.4, (1 - this.z / width) * 2.5);
+                const alpha = Math.min(1, (1 - this.z / width) * 1.3);
+
+                ctx.beginPath();
+                ctx.strokeStyle = this.color;
+                ctx.globalAlpha = alpha;
+                ctx.lineWidth = isWarping ? radius * 1.8 : radius;
+
+                // Draw streak lines when moving fast / warping
+                if (currentSpeed > 2) {
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(sx, sy);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = this.color;
+                    ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push(new Star());
+            }
+        }
+
+        function animateStarfield() {
+            // Smoothly interpolate speed for organic warp boost & cooldown
+            currentSpeed += (targetSpeed - currentSpeed) * 0.06;
+
+            // Slight motion trail fade during warp
+            ctx.fillStyle = isWarping ? 'rgba(3, 5, 10, 0.25)' : 'rgba(3, 5, 10, 0.85)';
+            ctx.fillRect(0, 0, width, height);
+
+            for (let i = 0; i < stars.length; i++) {
+                stars[i].update();
+                stars[i].draw();
+            }
+
+            requestAnimationFrame(animateStarfield);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX - centerX;
+            mouseY = e.clientY - centerY;
+        });
+
+        // --- 2. Warp Sequence Trigger ---
+        function triggerWarpSequence() {
+            if (isWarping) return;
+            isWarping = true;
+            targetSpeed = 14;
+
+            const btnText = document.getElementById('launch-btn-text');
+            const warpAlert = document.getElementById('warp-alert');
+            const speedBar = document.getElementById('bar-speed');
+            const speedVal = document.getElementById('metric-speed');
+
+            if (btnText) btnText.innerText = 'WARPING...';
+            if (warpAlert) warpAlert.classList.remove('opacity-0');
+            if (speedBar) speedBar.style.width = '100%';
+            if (speedVal) speedVal.innerText = '294,800';
+
+            // Boost nebula intensity
+            document.querySelectorAll('.nebula-blob').forEach(b => b.style.opacity = '0.45');
+
+            // Cooldown after 3.2 seconds
+            setTimeout(() => {
+                isWarping = false;
+                targetSpeed = baseSpeed;
+                if (btnText) btnText.innerText = 'Launch Sequence';
+                if (warpAlert) warpAlert.classList.add('opacity-0');
+                if (speedBar) speedBar.style.width = '75%';
+                if (speedVal) speedVal.innerText = '29,480';
+                document.querySelectorAll('.nebula-blob').forEach(b => b.style.opacity = '0.25');
+            }, 3200);
+        }
+
+        // --- 3. Shift Nebula Palette ---
+        const nebulaThemes = [
+            ['#00f0ff', '#7000ff', '#ff00e5', '#ffae00'],
+            ['#ff007a', '#00e5ff', '#ffae00', '#7000ff'],
+            ['#00ffa3', '#0084ff', '#9d00ff', '#ff00e5']
+        ];
+        let themeIndex = 0;
+
+        function cycleNebulaTheme() {
+            themeIndex = (themeIndex + 1) % nebulaThemes.length;
+            const palette = nebulaThemes[themeIndex];
+            document.getElementById('nebula-1').style.backgroundColor = palette[0];
+            document.getElementById('nebula-2').style.backgroundColor = palette[1];
+            document.getElementById('nebula-3').style.backgroundColor = palette[2];
+            document.getElementById('nebula-4').style.backgroundColor = palette[3];
+        }
+
+        // --- 4. Live Telemetry Clock & Subtle Jitter ---
+        function updateTelemetry() {
+            const now = new Date();
+            const clockEl = document.getElementById('telemetry-clock');
+            if (clockEl) {
+                clockEl.innerText = 'UTC ' + now.toISOString().substring(11, 19);
+            }
+
+            if (!isWarping) {
+                const tempEl = document.getElementById('metric-temp');
+                const latEl = document.getElementById('metric-latency');
+                if (tempEl) tempEl.innerText = (1240 + Math.floor(Math.random() * 9)).toLocaleString();
+                if (latEl) latEl.innerText = (0.03 + Math.random() * 0.03).toFixed(2);
+            }
+        }
+
+        // --- 5. Mobile Menu Toggle ---
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Boot everything on load
+        window.onload = function() {
+            resizeCanvas();
+            initStars();
+            animateStarfield();
+            updateTelemetry();
+            setInterval(updateTelemetry, 1000);
+        };
+    </script>
+</body>
+</html>
